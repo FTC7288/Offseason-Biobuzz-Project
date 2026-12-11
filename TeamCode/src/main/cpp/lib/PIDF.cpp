@@ -26,10 +26,7 @@ PIDFCoefficents::PIDFCoefficents()
 
 PIDF::PIDF(const PIDFCoefficents *coeffs, double max, double min)
 {
-    this->kP = coeffs->kP;
-    this->kI = coeffs->kI;
-    this->kD = coeffs->kD;
-    this->kF = coeffs->kF;
+    this->coeffs = coeffs;
     this->integralMax = coeffs->integralMax;
     this->integralMin = coeffs->integralMin;
     this->max = max;
@@ -39,10 +36,7 @@ PIDF::PIDF(const PIDFCoefficents *coeffs, double max, double min)
 
 void PIDF::setCoeffiecents(const PIDFCoefficents *coeffs, double max, double min)
 {
-    this->kP = coeffs->kP;
-    this->kI = coeffs->kI;
-    this->kD = coeffs->kD;
-    this->kF = coeffs->kF;
+    this->coeffs = coeffs;
     this->integralMax = coeffs->integralMax;
     this->integralMin = coeffs->integralMin;
     this->max = max;
@@ -50,34 +44,41 @@ void PIDF::setCoeffiecents(const PIDFCoefficents *coeffs, double max, double min
 }
 
 
-auto PIDF::update(auto targetVal, auto curVal)
+double PIDF::update(double targetVal, double curVal)
 {
-    static double previousError;
-    static double previousTimeStep;
-    static double integral;
-
     auto time = steady_clock::now();
-    double curTimeStep = duration<double,std::milli>(time.time_since_epoch()).count();
-
+    double curTimeStep = duration<double>(time.time_since_epoch()).count();
     double dt = curTimeStep - previousTimeStep;
-    double error = targetVal - curVal;
 
-    integral += error * dt;
-    if (integral > integralMax)
-    {
-        integral = integralMax;
-    } else if (integral < integralMin)
-    {
-        integral = integralMin;
+    if (dt <= 0 || dt > 0.5) {
+        previousTimeStep = curTimeStep;
+        previousError = targetVal - curVal;
+        return 0;
     }
 
-    double P = kP * error;
-    double I = kI * integral;
-    double D = kD * (error - previousError) / dt;
+    double error = targetVal - curVal;
 
-    curVal += P + I + D + kF;
+
+    integral += error * dt;
+    if (integral > integralMax) integral = integralMax;
+    else if (integral < integralMin) integral = integralMin;
+
+    double P = coeffs->kP * error;
+    double I = coeffs->kI * integral;
+    double D = coeffs->kD * (error - previousError) / dt;
+
+
+    double F = coeffs->kF * targetVal;
+
+    double output = P + I + D + F;
+
+
+    if (output > max) output = max;
+    if (output < min) output = min;
+
     previousError = error;
     previousTimeStep = curTimeStep;
-    return curVal;
+
+    return output;
 }
 

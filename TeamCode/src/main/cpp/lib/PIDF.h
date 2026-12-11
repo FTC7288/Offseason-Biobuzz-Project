@@ -16,14 +16,18 @@ public:
 class PIDF
 {
 private:
-    double kP, kI, kD, kF, integralMax, integralMin, max, min;
 
+    double integralMax, integralMin, max, min;
+    double previousError = 0;
+    double previousTimeStep = 0;
+    double integral = 0;
 public:
+    const PIDFCoefficents *coeffs;
 
     PIDF(const PIDFCoefficents *coeffs, double max, double min);
 
     void setCoeffiecents(const PIDFCoefficents *coeffs, double max, double min);
 
-    auto update(auto targetVal, auto curVal);
+    double update(double targetVal, double curVal);
 };
 

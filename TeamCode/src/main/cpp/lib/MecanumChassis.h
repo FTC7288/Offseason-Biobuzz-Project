@@ -28,7 +28,7 @@ public:
     void toggleFloatMode();
 
     void driveRobotCentric(double stickY, double stickX, double stickRotation);
-    void driveFieldCentric(double stickY, double stickX, double stickRotation, double botHeading);
+    void driveFieldCentric(double forward, double strafe, double rotation, double botHeading);
 
     Joystick straightLineFollower(const Pose2D &startPose, const Pose2D &endPose);
     Joystick curvedLineFollower(const Pose2D &startPose, const Pose2D &endPose);

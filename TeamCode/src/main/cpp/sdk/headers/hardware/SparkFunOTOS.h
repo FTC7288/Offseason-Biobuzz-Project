@@ -11,6 +11,7 @@ private:
     jobject sparksFunOtos = nullptr;
 
     jmethodID beginID = nullptr;
+    jmethodID calibrateImuID = nullptr;
     jmethodID setOffsetID = nullptr;
     jmethodID getPositionID = nullptr;
     jmethodID setPositionID = nullptr;
@@ -31,9 +32,11 @@ public:
 
     bool begin();
 
-    void setOffset(Pose2D *pose);
+    bool calibrateImu();
 
-    void setPosition(Pose2D *pose);
+    void setOffset(const Pose2D *pose);
+
+    void setPosition(const Pose2D *pose);
 
     const Pose2D* getPosition();
 

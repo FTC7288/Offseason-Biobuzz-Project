@@ -1,11 +1,14 @@
-//
-// Created by Sam on 11/17/2026.
-//
-
 #include "Path.h"
 
-Path::Path(std::convertible_to<Pose2D> auto&&... points)
+double Path::binomial(int n, int k)
 {
-    this->points.reserve(sizeof...(points));
-    (this->points.push_back(std::make_unique<Pose2D>(std::forward<decltype(points)>(points))), ...);
+    if (k < 0 || k > n) return 0;
+    if (k == 0 || k == n) return 1;
+    if (k > n / 2) k = n - k;
+
+    double result = 1;
+    for (int i = 1; i <= k; ++i) {
+        result *= (static_cast<double>(n - k + i) / i);
+    }
+    return result;
 }

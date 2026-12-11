@@ -33,7 +33,7 @@ extern "C" void PollenBot(JNIEnv* env, jobject thiz)
             &backRight
     );
 
-    double desiredVelocity = 1180;
+    double desiredVelocity = 1140;
     double shooterVelocity = 0;
     double shooterPower = 0;
     bool atSpeed = false;
@@ -41,19 +41,26 @@ extern "C" void PollenBot(JNIEnv* env, jobject thiz)
     shooter.setDirection(&DcMotorEx::Direction::REVERSE);
 
     double intakePower = 0;
-    DcMotorEx intake {"intake", 0};
-    shooter.setDirection(&DcMotorEx::Direction::REVERSE);
+    DcMotorEx intakeLeft {"intakeLeft", 0};
+    DcMotorEx intakeRight {"intakeRight", 0};
+    intakeLeft.setDirection(&DcMotorEx::Direction::REVERSE);
+    intakeRight.setDirection(&DcMotorEx::Direction::FORWARD);
+
+
+    double servoValLeft = Robot::Constants::FLOWER_SERVO_LEFT_UP_POS;
+    double servoValRight = Robot::Constants::FLOWER_SERVO_RIGHT_UP_POS;
 
     const double downPos = 0.4;
     const double upPos = 0.75;
 
     Servo stop {"stop", 0};
 
+    bool dPadUp = false;
+    bool dPadDown = false;
     bool pos = true;
+    bool pos2 = true;
     Servo flowerLeft {"flowerLeft", 0};
     Servo flowerRight {"flowerRight", 0};
-
-
 
     std::unique_ptr<IMU> imu = std::make_unique<IMU>("imu");
 
@@ -88,7 +95,7 @@ extern "C" void PollenBot(JNIEnv* env, jobject thiz)
 
 
         double imuAngle = imu->getYawPitchRollAngles()->getYaw(AngleUnit::RADIANS);
-        robotChassis.driveFieldCentric(gamepad1->left_stick_y, -gamepad1->left_stick_x, -gamepad1->right_stick_x,imuAngle);
+        robotChassis.driveFieldCentric(-gamepad1->left_stick_y, -gamepad1->left_stick_x, -gamepad1->right_stick_x,imuAngle);
 
 
         shooterVelocity = shooter.getVelocity();
@@ -119,18 +126,23 @@ extern "C" void PollenBot(JNIEnv* env, jobject thiz)
 
         telemetry::addData("Shooter Power", std::to_string(shooterPower).c_str());
 
-        if (gamepad1->right_bumper && pos)
-        {
-            flowerLeft.setPosition(Robot::Constants::FLOWER_SERVO_LEFT_DOWN_POS);
-            flowerRight.setPosition(Robot::Constants::FLOWER_SERVO_RIGHT_DOWN_POS);
-            pos = false;
-        }
-        else if (gamepad1->right_bumper && !pos)
+
+
+
+        if (gamepad1->right_bumper && !pos && pos2)
         {
             flowerLeft.setPosition(Robot::Constants::FLOWER_SERVO_LEFT_UP_POS);
             flowerRight.setPosition(Robot::Constants::FLOWER_SERVO_RIGHT_UP_POS);
-            pos = true;
+            pos2 = false;
         }
+        else if (gamepad1->right_bumper && !pos && !pos2)
+        {
+            flowerLeft.setPosition(Robot::Constants::FLOWER_SERVO_LEFT_DOWN_POS);
+            flowerRight.setPosition(Robot::Constants::FLOWER_SERVO_RIGHT_DOWN_POS);
+            pos2 = true;
+        }
+
+
 
 
         if (gamepad1->rightTriggerDown() || atSpeed)
@@ -145,7 +157,8 @@ extern "C" void PollenBot(JNIEnv* env, jobject thiz)
         {
             intakePower = 0;
         }
-        intake.setPower(intakePower);
+        intakeLeft.setPower(intakePower);
+        intakeRight.setPower(intakePower);
 
         if (atSpeed)
         {
@@ -155,9 +168,11 @@ extern "C" void PollenBot(JNIEnv* env, jobject thiz)
         {
             stop.setPosition(upPos);
         }
+
+        pos = gamepad1->right_bumper;
     }
 
     clearSDK(env);
 }
 
-TeleOp(PollenBot, dummy)
+//Tele O p(PollenBot, dummy)

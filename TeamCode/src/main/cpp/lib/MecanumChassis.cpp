@@ -51,17 +51,12 @@ void MecanumChassis::driveRobotCentric(double stickY, double stickX, double stic
     backRight->setPower(backRightPower);
 }
 
-void MecanumChassis::driveFieldCentric(double stickY, double stickX, double stickRotation, double botHeading)
+void MecanumChassis::driveFieldCentric(double forward, double strafe, double rotation, double botHeading)
 {
-    double theta = std::atan2(stickY,stickX);
-    double r = std::hypot(stickX,stickY);
-
-    theta = std::remainder(theta - botHeading,2.0 * M_PI);
-
-    stickY = r * std::sin(theta);
-    stickX = r * std::cos(theta);
-
-    driveRobotCentric(stickY, stickX, stickRotation);
+    double c = std::cos(botHeading), s = std::sin(botHeading);
+    double forwardRot = forward * c - strafe * s;
+    double strafeRot  = forward * s + strafe * c;
+    driveRobotCentric(forwardRot, strafeRot, rotation);
 }
 
 Joystick MecanumChassis::straightLineFollower(const Pose2D &startPose, const Pose2D &endPose)

@@ -10,6 +10,7 @@ SparkFunOTOS::SparkFunOTOS(const char *name)
 
     beginID = env->GetMethodID(sparksFunOtosClazz, "begin", "()Z");
     setOffsetID = env->GetMethodID(sparksFunOtosClazz, "setOffset", "(Lcom/qualcomm/hardware/sparkfun/SparkFunOTOS$Pose2D;)V");
+    calibrateImuID = env->GetMethodID(sparksFunOtosClazz, "calibrateImu", "()Z");
     getPositionID = env->GetMethodID(sparksFunOtosClazz, "getPosition", "()Lcom/qualcomm/hardware/sparkfun/SparkFunOTOS$Pose2D;");
     setPositionID = env->GetMethodID(sparksFunOtosClazz, "setPosition", "(Lcom/qualcomm/hardware/sparkfun/SparkFunOTOS$Pose2D;)V");
     setAngularUnitID = env->GetMethodID(sparksFunOtosClazz, "setAngularUnit", "(Lorg/firstinspires/ftc/robotcore/external/navigation/AngleUnit;)V");
@@ -41,7 +42,13 @@ bool SparkFunOTOS::begin()
     return env->CallBooleanMethod(sparksFunOtos, beginID);
 }
 
-void SparkFunOTOS::setPosition(Pose2D *pose)
+bool SparkFunOTOS::calibrateImu()
+{
+    JNIEnv* env = getEnv();
+    return env->CallBooleanMethod(sparksFunOtos, calibrateImuID);
+}
+
+void SparkFunOTOS::setPosition(const Pose2D *pose)
 {
     JNIEnv* env = getEnv();
     jmethodID jposeObj = env->GetMethodID(Pose2D::pose2DClazz, "<init>", "(DDD)V");
@@ -55,7 +62,7 @@ const Pose2D* SparkFunOTOS::getPosition()
     JNIEnv *env = getEnv();
 
     jobject jPose2D = env->CallObjectMethod(sparksFunOtos, getPositionID);
-    globalPose2D = env->NewGlobalRef(jPose2D);
+    if (globalPose2D == nullptr) globalPose2D = env->NewGlobalRef(jPose2D);
 
 
     pose2D.x = env->GetDoubleField(jPose2D, env->GetFieldID(Pose2D::pose2DClazz, "x", "D"));
@@ -66,7 +73,7 @@ const Pose2D* SparkFunOTOS::getPosition()
     return &pose2D;
 }
 
-void SparkFunOTOS::setOffset(Pose2D *pose)
+void SparkFunOTOS::setOffset(const Pose2D *pose)
 {
     JNIEnv* env = getEnv();
     jmethodID jposeObj = env->GetMethodID(Pose2D::pose2DClazz, "<init>", "(DDD)V");
@@ -98,3 +105,4 @@ bool SparkFunOTOS::setLinearScalar(double scalar)
     JNIEnv* env = getEnv();
     return env->CallBooleanMethod(sparksFunOtos, setLinearScalarID, scalar);;
 }
+
